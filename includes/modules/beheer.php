@@ -158,7 +158,7 @@ class Scrolla_Beheer {
 		if ( $recent ) {
 			echo '<h3 style="font-size:13px;margin:0 0 4px">Laatst bewerkt</h3><ul class="sc-recent">';
 			foreach ( $recent as $r ) {
-				printf( '<li><a href="%s">%s</a><span>%s geleden</span></li>', esc_url( get_edit_post_link( $r->ID ) ), esc_html( get_the_title( $r ) ?: '(zonder titel)' ), esc_html( human_time_diff( strtotime( $r->post_modified_gmt . ' UTC' ) ) ) );
+				printf( '<li><a href="%s">%s</a><span>%s geleden</span></li>', esc_url( get_edit_post_link( $r->ID ) ), esc_html( class_exists( 'Scrolla_Dashboard' ) ? Scrolla_Dashboard::titel( $r ) : ( get_the_title( $r ) ?: '(zonder titel)' ) ), esc_html( human_time_diff( strtotime( $r->post_modified_gmt . ' UTC' ) ) ) );
 			}
 			echo '</ul>';
 		}

@@ -3,7 +3,7 @@
  * Plugin Name:       scrolla | digital agency | core
  * Plugin URI:        https://www.scrolla.nl
  * Description:       De vaste basis van elke scrolla-website: bedrijfsgegevens, opgeruimd beheer, beveiliging, optimalisaties, menu per rol en berichttypes per project.
- * Version:           0.7.1
+ * Version:           0.7.2
  * Requires at least: 6.5
  * Requires PHP:      8.1
  * Author:            scrolla | digital agency
@@ -15,7 +15,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'SCROLLA_CORE_VERSION', '0.7.1' );
+define( 'SCROLLA_CORE_VERSION', '0.7.2' );
 define( 'SCROLLA_CORE_FILE', __FILE__ );
 define( 'SCROLLA_CORE_DIR', plugin_dir_path( __FILE__ ) );
 define( 'SCROLLA_CORE_URL', plugin_dir_url( __FILE__ ) );
@@ -30,7 +30,7 @@ require_once SCROLLA_CORE_DIR . 'includes/class-updater.php';
  * Berichttypes doen pas iets als ze per project zijn aangemaakt.
  */
 function scrolla_core_modules(): array {
-	return [ 'algemeen', 'huisstijl', 'beheer', 'inzendingen', 'dashboard', 'login', 'mail', 'opschonen', 'lijsten', 'beveiliging', 'telefoon', 'media', 'menu', 'klant', 'onderhoud', 'updates', 'bouwen', 'types', 'motion', 'slider', 'afscherming' ];
+	return [ 'algemeen', 'huisstijl', 'beheer', 'inzendingen', 'dashboard', 'login', 'mail', 'opschonen', 'lijsten', 'beveiliging', 'telefoon', 'media', 'menu', 'klant', 'onderhoud', 'updates', 'bouwen', 'types', 'motion', 'slider', 'rankmath', 'afscherming' ];
 }
 
 add_action( 'plugins_loaded', function () {

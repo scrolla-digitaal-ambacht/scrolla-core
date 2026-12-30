@@ -75,6 +75,13 @@ class Scrolla_Dashboard {
 		return [ 'dertig' => $dertig, 'nieuw' => $nieuw, 'items' => $items ];
 	}
 
+	/** Titel voor een lijst; bij een subpagina met de bovenliggende pagina erachter ("Contact · Risk24"), zodat gelijke titels te onderscheiden zijn. */
+	public static function titel( WP_Post $p ): string {
+		$titel = get_the_title( $p ) ?: '(zonder titel)';
+		$boven = $p->post_parent && is_post_type_hierarchical( $p->post_type ) ? get_the_title( $p->post_parent ) : '';
+		return $boven ? $titel . ' · ' . $boven : $titel;
+	}
+
 	/** Laatst bewerkte items van de opgegeven types die de gebruiker mag bewerken. */
 	public static function recent( array $types = [], int $aantal = 5 ): array {
 		if ( ! $types ) {
@@ -91,7 +98,7 @@ class Scrolla_Dashboard {
 			}
 			$type    = get_post_type_object( $p->post_type );
 			$items[] = [
-				'titel' => get_the_title( $p ) ?: '(zonder titel)',
+				'titel' => self::titel( $p ),
 				'sub'   => ( $type ? $type->labels->singular_name : '' ) . ( 'publish' !== $p->post_status ? ' · ' . strtolower( (string) get_post_status_object( $p->post_status )->label ) : '' ),
 				'tijd'  => human_time_diff( strtotime( $p->post_modified_gmt . ' UTC' ) ) . ' geleden',
 				'url'   => (string) get_edit_post_link( $p->ID, 'raw' ),
