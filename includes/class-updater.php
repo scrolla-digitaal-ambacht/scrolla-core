@@ -15,6 +15,8 @@ class Scrolla_Core_Updater {
 	private array $repos;
 	private string $version;
 	private string $cache_key = 'scrolla_core_release';
+	/** Uitkomst van dit verzoek: GitHub hooguit één keer per verzoek bevragen, ook als de controle geforceerd is. */
+	private ?array $uitkomst = null;
 
 	public function __construct( string $file, array $repos, string $version ) {
 		$this->file    = $file;
@@ -36,6 +38,9 @@ class Scrolla_Core_Updater {
 	}
 
 	private function release(): ?array {
+		if ( null !== $this->uitkomst ) {
+			return $this->uitkomst ?: null;
+		}
 		$cached = get_site_transient( $this->cache_key );
 		if ( is_array( $cached ) && ! $this->forced() ) {
 			return $cached ?: null;
@@ -70,8 +75,13 @@ class Scrolla_Core_Updater {
 				];
 			}
 		}
-		// Ook een mislukte controle een dag cachen, zodat GitHub niet bij elke request wordt bevraagd.
-		set_site_transient( $this->cache_key, $data, $data ? WEEK_IN_SECONDS : DAY_IN_SECONDS );
+		// Mislukt (GitHub onbereikbaar of limiet bereikt): de laatst bekende release blijft gelden en we proberen het over een uur opnieuw.
+		$gelukt = (bool) $data;
+		if ( ! $gelukt && is_array( $cached ) ) {
+			$data = $cached;
+		}
+		$this->uitkomst = $data;
+		set_site_transient( $this->cache_key, $data, $gelukt ? WEEK_IN_SECONDS : HOUR_IN_SECONDS );
 		return $data ?: null;
 	}
 

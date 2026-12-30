@@ -29,9 +29,9 @@ def get(url, timeout=20):
 def check(domein, lijst):
     base = "https://" + domein.strip("/").replace("https://", "").replace("http://", "")
     res = {"site": base, "fouten": [], "let_op": []}
-    s, body, _ = get(base + "/wp-json/scrolla/v1/status")
+    s, body, _ = get(base + f"/wp-json/scrolla/v1/status?t={int(time.time())}")
     if s != 200:
-        s, body, _ = get(base + "/?rest_route=/scrolla/v1/status")
+        s, body, _ = get(base + f"/?rest_route=/scrolla/v1/status&t={int(time.time())}")
     try:
         st = json.loads(body) if s == 200 else {}
     except ValueError:

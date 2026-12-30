@@ -251,6 +251,10 @@ class Scrolla_Updates {
 	}
 
 	public function status(): array {
+		// Altijd de actuele stand: niet uit de paginacache.
+		defined( 'DONOTCACHEPAGE' ) || define( 'DONOTCACHEPAGE', true );
+		do_action( 'litespeed_control_set_nocache', 'scrolla status' );
+		headers_sent() || nocache_headers();
 		$lijst  = self::lijst();
 		$achter = [];
 		$versies = [];
