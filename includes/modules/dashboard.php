@@ -343,6 +343,7 @@ class Scrolla_Dashboard {
 		.index-php .e-notice{display:none!important}
 		.sc-dash{margin:12px 20px 24px 0;font-family:' . $c['font'] . '}
 		.sc-dash *{box-sizing:border-box}
+		.sc-dash .sc-dash__titel,.sc-dash__getal{font-synthesis-weight:none}
 		.sc-dash a,.sc-dash a:hover{text-decoration:none}
 		.sc-dash p{padding:0}
 		.sc-dash__hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,360px);gap:32px 48px;align-items:center;background:' . $c['kop'] . ';color:' . $c['op_menu'] . ';padding:36px 40px;border-radius:' . $c['vlak'] . '}

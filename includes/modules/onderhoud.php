@@ -31,7 +31,7 @@ class Scrolla_Onderhoud {
 <meta http-equiv="refresh" content="60"><title>Even geduld | ' . $title . '</title>' . $links . '<style>
 *{box-sizing:border-box}body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;font-family:' . $font . ';background:' . $k['achtergrond'] . ';color:' . $k['tekst'] . ';padding:24px}
 .box{max-width:520px;text-align:center}.logo{max-width:220px;max-height:80px;margin-bottom:36px}.naam{font-family:' . $fkop . ';font-size:22px;font-weight:700;margin-bottom:36px}
-h1{font-family:' . $fkop . ';font-size:clamp(26px,5vw,34px);line-height:1.15;margin:0 0 14px}p{font-size:17px;line-height:1.6;color:' . $k['secundair'] . ';margin:0 0 28px}
+h1,.naam{font-synthesis-weight:none}h1{font-family:' . $fkop . ';font-size:clamp(26px,5vw,34px);line-height:1.15;margin:0 0 14px}p{font-size:17px;line-height:1.6;color:' . $k['secundair'] . ';margin:0 0 28px}
 .bar{height:4px;background:' . $bar . ';border-radius:4px;overflow:hidden}.bar span{display:block;height:100%;width:40%;background:' . $k['primair'] . ';border-radius:4px;animation:l 1.6s ease-in-out infinite}
 @keyframes l{0%{transform:translateX(-100%)}100%{transform:translateX(250%)}}small{display:block;margin-top:40px;color:' . $k['secundair'] . ';opacity:.7;font-size:13px}small a{color:inherit}
 @media (prefers-reduced-motion:reduce){.bar span{animation:none;width:100%}}

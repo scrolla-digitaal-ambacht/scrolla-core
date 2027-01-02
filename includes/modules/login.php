@@ -44,7 +44,7 @@ class Scrolla_Login {
 		$css = '
 		body.login{background:' . $k['achtergrond'] . ';font-family:' . Scrolla_Huisstijl::font_stack( $h['font_body'] ) . ';color:' . $k['tekst'] . ';display:flex;flex-direction:column;justify-content:center;min-height:100vh}
 		#login{width:min(380px,92vw);padding:0;margin:0 auto}
-		.login h1{margin-bottom:28px}
+		.login h1{margin-bottom:28px;font-synthesis-weight:none}
 		.login h1 a{' . $logo . 'margin:0 auto;outline:none;box-shadow:none}
 		.login form{border:0;border-radius:' . $h['radius_vlak'] . ';box-shadow:0 12px 40px rgba(0,0,0,.08);padding:32px 28px;margin-top:0}
 		.login label{font-size:14px;font-weight:600;color:' . $label . '}

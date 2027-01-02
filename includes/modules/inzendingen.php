@@ -166,7 +166,7 @@ class Scrolla_Inzendingen {
 		$c = Scrolla_Huisstijl::beheer_kleuren();
 		$v = $c['vlak'];
 		echo '<style>
-		.sc-inz{max-width:1100px}.sc-inz h1{font:600 30px/1.2 ' . $c['font_kop'] . '!important;padding:12px 0 4px!important}
+		.sc-inz{max-width:1100px}.sc-inz h1{font:600 30px/1.2 ' . $c['font_kop'] . '!important;padding:12px 0 4px!important;font-synthesis-weight:none}
 		.sc-inz__uitleg{margin:0 0 18px;font-size:15px;color:' . $c['gedempt'] . '}
 		.sc-inz__filter{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
 		.sc-inz__filter a{padding:9px 16px;border:1px solid ' . $c['rand'] . ';border-radius:40px;background:#fff;text-decoration:none;font-size:14px}
