@@ -324,7 +324,7 @@ class Scrolla_Dashboard {
 			return;
 		}
 		$c = class_exists( 'Scrolla_Huisstijl' ) && method_exists( 'Scrolla_Huisstijl', 'beheer_kleuren' ) ? Scrolla_Huisstijl::beheer_kleuren() : [
-			'menu' => '#1d2327', 'op_menu' => '#ffffff', 'actief' => '#2271b1', 'op_actief' => '#ffffff', 'accent' => '#2271b1', 'merk_hover' => '#135e96', 'menu_lijn' => '#3c434a', 'tekst' => '#1d2327',
+			'menu' => '#1d2327', 'op_menu' => '#ffffff', 'actief' => '#2271b1', 'op_actief' => '#ffffff', 'accent' => '#2271b1', 'merk_hover' => '#135e96', 'menu_lijn' => '#3c434a', 'menu_rand' => '#1d2327', 'menu_hover' => 'rgba(255,255,255,.07)', 'tekst' => '#1d2327',
 			'achter' => '#f0f0f1', 'rand' => '#dcdcde', 'zacht' => '#f6f7f7', 'radius' => '6px', 'vlak' => '6px', 'veld_r' => '4px', 'font' => 'system-ui,sans-serif', 'font_kop' => 'system-ui,sans-serif',
 		];
 		$gedempt = $c['gedempt'] ?? Scrolla_Huisstijl::leesbaar( $c['tekst'], '#f2f2f2', 4.6 );
@@ -340,7 +340,7 @@ class Scrolla_Dashboard {
 		.sc-dash *{box-sizing:border-box}
 		.sc-dash a,.sc-dash a:hover{text-decoration:none}
 		.sc-dash p{padding:0}
-		.sc-dash__hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,360px);gap:32px 48px;align-items:center;background:' . $c['menu'] . ';color:' . $c['op_menu'] . ';padding:36px 40px;border-radius:' . $c['vlak'] . '}
+		.sc-dash__hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,360px);gap:32px 48px;align-items:center;background:' . $c['menu'] . ';color:' . $c['op_menu'] . ';padding:36px 40px;border:1px solid ' . $c['menu_rand'] . ';border-radius:' . $c['vlak'] . '}
 		.sc-dash__status{margin:0;display:flex;flex-direction:column}
 		.sc-dash__status div{display:flex;justify-content:space-between;gap:16px;padding:11px 0;border-top:1px solid ' . ( '#ffffff' === $c['op_menu'] ? 'rgba(255,255,255,.18)' : 'rgba(29,29,31,.16)' ) . ';font-size:13px;line-height:1.4}
 		.sc-dash__status div:last-child{border-bottom:1px solid ' . ( '#ffffff' === $c['op_menu'] ? 'rgba(255,255,255,.18)' : 'rgba(29,29,31,.16)' ) . '}
@@ -356,7 +356,7 @@ class Scrolla_Dashboard {
 		.sc-dash .sc-dash__knop{display:inline-flex;align-items:center;min-height:44px;padding:0 20px;background:' . $c['actief'] . ';color:' . $c['op_actief'] . '!important;font-size:14px;font-weight:600;border-radius:' . $c['radius'] . ';transition:background .2s ease,color .2s ease}
 		.sc-dash .sc-dash__knop:hover{background:' . $c['merk_hover'] . '}
 		.sc-dash .sc-dash__knop:not(.sc-dash__knop--licht){background:transparent;color:' . $c['op_menu'] . '!important;box-shadow:inset 0 0 0 1px ' . $c['menu_lijn'] . '}
-		.sc-dash .sc-dash__knop:not(.sc-dash__knop--licht):hover{background:' . $c['menu_lijn'] . '}
+		.sc-dash .sc-dash__knop:not(.sc-dash__knop--licht):hover{background:' . $c['menu_hover'] . '}
 		.sc-dash__tegels{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:16px;margin:16px 0}
 		.sc-dash .sc-dash__tegel{position:relative}
 		.sc-dash__icoon{position:absolute;top:20px;right:20px;width:20px;height:20px;font-size:20px;color:' . $gedempt . ';transition:opacity .2s ease}

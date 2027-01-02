@@ -231,7 +231,7 @@ class Scrolla_Beheer {
 		#adminmenu li.sc-kop-website:after{content:"Website"}#adminmenu li.sc-kop-instellingen:after{content:"Instellingen"}
 		.folded #adminmenu li.sc-kop:after{content:"";border-top:1px solid #3c434a;margin:0 8px}
 		.folded #adminmenuback,.folded #adminmenuwrap,.folded #adminmenu{width:36px}.folded #wpcontent,.folded #wpfooter{margin-left:36px}.folded #adminmenu .wp-submenu{left:36px}
-		@media (max-width:960px){.auto-fold #wpcontent,.auto-fold #wpfooter{margin-left:36px}.auto-fold #adminmenuback,.auto-fold #adminmenuwrap,.auto-fold #adminmenu{width:36px}.auto-fold #adminmenu .wp-submenu{left:36px}}
+		@media (min-width:783px) and (max-width:960px){.auto-fold #wpcontent,.auto-fold #wpfooter{margin-left:36px}.auto-fold #adminmenuback,.auto-fold #adminmenuwrap,.auto-fold #adminmenu{width:36px}.auto-fold #adminmenu .wp-submenu{left:36px}}
 		@media (max-width:782px){#wpcontent,.auto-fold #wpcontent,#wpfooter{margin-left:0}#adminmenu .wp-submenu{left:auto}}
 		#wpadminbar .scrolla-se-uit>.ab-item{background:#f0a400!important;color:#1d2327!important;font-weight:600}
 		#wpadminbar .scrolla-meldingen.hidden{display:none}#wpadminbar .sc-count{background:#d63638;color:#fff;border-radius:9px;padding:0 6px;margin-left:4px;font-size:11px}

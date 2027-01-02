@@ -7,9 +7,9 @@
  * WordPress (custom_logo, sitenaam). Ontbreekt iets, dan valt alles terug op neutraal.
  *
  * Per site bij te sturen zonder code: een globale kleur in de kit met de naam "Login achtergrond", "Beheer basis" of "Beheer accent".
- * De beheeromgeving staat voor iedereen in de huisstijl: een rustige donkere basis uit de kit (menu, balk, kop) met de
- * merkkleur alleen als accent (knoppen, streepje bij het actieve item, tellers). Een felle merkkleur wordt dus nooit een
- * groot vlak. Uitzetten per site: filter scrolla_beheer_huisstijl.
+ * De beheeromgeving staat voor iedereen in de huisstijl: een rustige basis (menu, balk, kop) met de merkkleur alleen als
+ * accent (knoppen, actief item, tellers). Is de hoofd- of tweede kleur van de site rustig en donker, dan is dat de basis;
+ * anders is de basis wit. Een felle merkkleur wordt dus nooit een groot vlak. Uitzetten per site: filter scrolla_beheer_huisstijl.
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -237,7 +237,7 @@ class Scrolla_Huisstijl {
 
 	public function __construct() {
 		add_action( 'admin_enqueue_scripts', [ $this, 'beheer_font' ] );
-		add_action( 'admin_head', [ $this, 'beheer_thema' ] );
+		add_action( 'admin_head', [ $this, 'beheer_thema' ], 20 );
 		add_action( 'wp_head', [ $this, 'balk_thema' ], 99 );
 	}
 
@@ -252,11 +252,17 @@ class Scrolla_Huisstijl {
 		return ( max( $c ) - min( $c ) ) / 255;
 	}
 
+	/** Rustig en donker genoeg voor een groot vlak (geen puur zwart). */
+	private static function is_rustig_donker( string $hex ): bool {
+		return self::ratio( $hex, '#ffffff' ) >= 9 && self::ratio( $hex, '#000000' ) > 1.08 && self::felheid( $hex ) <= 0.35;
+	}
+
 	/**
-	 * Basis (donker, rustig) en merk (accent) voor het beheer.
-	 * Basis: de eerste donkere kleur uit de kit, anders antraciet. Merk: de eerste kleur met kleur erin die op de basis opvalt.
+	 * Basis (groot vlak), merk (accent) en inkt (tekst) voor het beheer.
+	 * Basis: de hoofd- of tweede kleur als die rustig en donker is, anders wit. Merk: de eerste kleur met kleur erin die op
+	 * de basis opvalt. Inkt: de eerste goed leesbare donkere kleur uit de kit, anders antraciet.
 	 */
-	public static function basis_en_merk(): array {
+	public static function basis_merk_inkt(): array {
 		$k     = self::get()['kleur'];
 		$basis = '';
 		$merk  = '';
@@ -276,14 +282,13 @@ class Scrolla_Huisstijl {
 			}
 		}
 		if ( ! $basis ) {
-			foreach ( array_merge( [ $k['primair'], $k['secundair'], $k['tekst'] ], $extra ) as $c ) {
-				// Donker genoeg voor een groot vlak, maar geen puur zwart.
-				if ( self::ratio( $c, '#ffffff' ) >= 9 && self::ratio( $c, '#000000' ) > 1.08 ) {
+			$basis = '#ffffff';
+			foreach ( [ $k['primair'], $k['secundair'] ] as $c ) {
+				if ( self::is_rustig_donker( $c ) ) {
 					$basis = $c;
 					break;
 				}
 			}
-			$basis = $basis ?: self::ANTRACIET;
 		}
 		if ( ! $merk ) {
 			$keuzes = array_filter( [ $k['primair'], $k['secundair'], $k['accent'] ], fn( $c ) => self::ratio( $c, $basis ) >= 2 );
@@ -295,40 +300,49 @@ class Scrolla_Huisstijl {
 			}
 			$merk = $merk ?: ( reset( $keuzes ) ?: self::contrast( $basis ) );
 		}
-		return [ $basis, $merk ];
+		$inkt = self::ANTRACIET;
+		foreach ( array_merge( [ $k['tekst'], $k['primair'], $k['secundair'] ], $extra ) as $c ) {
+			if ( self::ratio( $c, '#ffffff' ) >= 9 ) {
+				$inkt = $c;
+				break;
+			}
+		}
+		return [ $basis, $merk, $inkt ];
 	}
 
 	/** Kleuren voor beheer, afgeleid van de kit. */
 	public static function beheer_kleuren(): array {
 		$h      = self::get();
 		$k      = $h['kleur'];
-		[ $p, $merk ] = self::basis_en_merk();
-		$op     = self::contrast( $p );
-		$wit    = '#ffffff' === $op;
-		$sub    = self::mix( $p, $wit ? '#000000' : '#ffffff', 0.18 );
-		$grijs  = self::mix( $p, '#808080', 0.6 ); // vlakken krijgen hooguit een zweem van de basis
+		[ $p, $merk, $inkt ] = self::basis_merk_inkt();
+		$donker = '#ffffff' === self::contrast( $p );
+		$op     = $donker ? '#ffffff' : $inkt;
+		$grijs  = self::mix( $donker ? $p : $inkt, '#808080', 0.6 ); // vlakken krijgen hooguit een zweem van de basis
+		$sub    = $donker ? self::mix( $p, '#000000', 0.18 ) : self::mix( $grijs, '#ffffff', 0.96 );
 		$achter = self::mix( $grijs, '#ffffff', 0.93 );
-		// Donkere sites hebben een lichte tekstkleur in de kit; het beheer is licht, dus kies dan een kleur die leesbaar is.
-		// Een felle tekstkleur (blauw, rood) maakt lange lijsten onrustig: dan de basis.
-		$k['tekst'] = self::ratio( $k['tekst'], $achter ) >= 7 ? $k['tekst'] : self::tekst_op( $achter, [ $p ] );
+		$rand   = self::mix( $grijs, '#ffffff', 0.78 );
+		$link   = self::tekst_op( '#ffffff', [ $merk, $inkt ] ); // merkkleur als tekst op wit
+		$k['tekst'] = $inkt;
 		return [
 			'menu'      => $p,
 			'op_menu'   => $op,
 			'menu_zacht'=> self::leesbaar( $op, $p, 7, 0.2 ),
 			'menu_icoon'=> self::leesbaar( $op, $p, 4.5, 0.35 ),
-			'menu_hover'=> $wit ? 'rgba(255,255,255,.07)' : 'rgba(0,0,0,.06)',
-			'menu_actief'=> self::mix( $p, $op, 0.12 ),
-			'menu_lijn' => self::mix( $p, $op, 0.2 ),
+			'menu_hover'=> $donker ? 'rgba(255,255,255,.07)' : 'rgba(0,0,0,.04)',
+			'menu_actief'=> $donker ? self::mix( $p, $op, 0.12 ) : self::mix( $merk, '#ffffff', 0.93 ),
+			'op_menu_actief' => $donker ? $op : self::tekst_op( self::mix( $merk, '#ffffff', 0.93 ), [ $merk, $inkt ] ),
+			'menu_lijn' => $donker ? self::mix( $p, $op, 0.2 ) : $rand,
+			'menu_rand' => $donker ? $p : $rand, // scheiding tussen menu en pagina; op donker onzichtbaar
 			'sub'       => $sub,
 			'gedempt'   => self::leesbaar( $k['tekst'], self::mix( $grijs, '#ffffff', 0.86 ), 4.6 ),
 			'actief'    => $merk,
 			'op_actief' => self::contrast( $merk ),
 			'merk_hover'=> self::mix( $merk, '#ffffff' === self::contrast( $merk ) ? '#000000' : '#ffffff', 0.16 ),
-			'link'      => self::tekst_op( '#ffffff', [ $merk, $k['tekst'] ] ), // merkkleur als tekst op wit
+			'link'      => $link,
 			'accent'    => $merk,
 			'tekst'     => $k['tekst'],
 			'achter'    => $achter,
-			'rand'      => self::mix( $grijs, '#ffffff', 0.78 ),
+			'rand'      => $rand,
 			'veld'      => self::mix( $grijs, '#ffffff', 0.5 ),
 			'zacht'     => self::mix( $grijs, '#ffffff', 0.88 ),
 			'radius'    => $h['radius'],      // knoppen
@@ -358,9 +372,10 @@ class Scrolla_Huisstijl {
 	}
 
 	private static function css_balk( array $c ): string {
-		return '#wpadminbar{background:' . $c['menu'] . '}'
+		return '#wpadminbar{background:' . $c['menu'] . ';box-shadow:inset 0 -1px 0 ' . $c['menu_rand'] . '}'
 			. '#wpadminbar .ab-item,#wpadminbar a.ab-item,#wpadminbar>#wp-toolbar span.ab-label,#wpadminbar>#wp-toolbar span.noticon{color:' . $c['menu_zacht'] . '}'
 			. '#wpadminbar .ab-icon:before,#wpadminbar .ab-item:before,#wpadminbar .ab-item:after{color:' . $c['menu_icoon'] . '}'
+			. '#wpadminbar#wpadminbar .ab-icon.svg-icon{color:' . $c['menu_icoon'] . '}#wpadminbar#wpadminbar li:hover>.ab-item .ab-icon.svg-icon{color:' . $c['op_menu'] . '}' // iconen als svg (nieuwere WordPress)
 			. '#wpadminbar .ab-top-menu>li.hover>.ab-item,#wpadminbar .ab-top-menu>li:hover>.ab-item,#wpadminbar .ab-top-menu>li>.ab-item:focus,#wpadminbar.nojq .quicklinks .ab-top-menu>li>.ab-item:focus{background:' . $c['menu_hover'] . ';color:' . $c['op_menu'] . '}'
 			. '#wpadminbar .ab-top-menu>li:hover>.ab-item .ab-icon:before{color:' . $c['op_menu'] . '}'
 			. '#wpadminbar .menupop .ab-sub-wrapper,#wpadminbar .shortlink-input{background:' . $c['sub'] . '}'
@@ -393,13 +408,18 @@ class Scrolla_Huisstijl {
 		#adminmenu li.sc-kop:after{color:' . $c['op_menu'] . '!important}
 		body.wp-admin input:focus,body.wp-admin select:focus,body.wp-admin textarea:focus{border-color:' . $c['veld'] . '!important}
 		#adminmenuback,#adminmenuwrap,#adminmenu{background:' . $c['menu'] . '}
+		#adminmenuback{box-shadow:inset -1px 0 0 ' . $c['menu_rand'] . '}#adminmenuwrap,#adminmenu{background:transparent}
 		#adminmenu a{color:' . $c['menu_zacht'] . '}
 		#adminmenu div.wp-menu-image:before{color:' . $c['menu_icoon'] . '}
 		#adminmenu li.menu-top:hover,#adminmenu li.opensub>a.menu-top,#adminmenu li>a.menu-top:focus{background:' . $c['menu_hover'] . ';color:' . $c['op_menu'] . '}
 		#adminmenu li.menu-top:hover div.wp-menu-image:before,#adminmenu li.opensub div.wp-menu-image:before{color:' . $c['op_menu'] . '}
-		#adminmenu li.wp-has-current-submenu a.wp-has-current-submenu,#adminmenu li.current a.menu-top,#adminmenu .wp-menu-arrow,#adminmenu .wp-menu-arrow div{background:' . $c['menu_actief'] . ';color:' . $c['op_menu'] . '}
+		#adminmenu li.wp-has-current-submenu a.wp-has-current-submenu,#adminmenu li.current a.menu-top,#adminmenu .wp-menu-arrow,#adminmenu .wp-menu-arrow div{background:' . $c['menu_actief'] . ';color:' . $c['op_menu_actief'] . '}
 		#adminmenu li.wp-has-current-submenu>a.menu-top,#adminmenu li.current>a.menu-top{box-shadow:inset 3px 0 0 ' . $c['actief'] . '!important;font-weight:600}
-		#adminmenu li.wp-has-current-submenu div.wp-menu-image:before,#adminmenu li.current div.wp-menu-image:before,#adminmenu a.current:hover div.wp-menu-image:before{color:' . $c['op_menu'] . '}
+		#adminmenu li.wp-has-current-submenu div.wp-menu-image:before,#adminmenu li.current div.wp-menu-image:before,#adminmenu a.current:hover div.wp-menu-image:before{color:' . $c['op_menu_actief'] . '}
+		.wp-responsive-open #wpadminbar#wpadminbar #wp-admin-bar-menu-toggle a{background:' . $c['menu_actief'] . '}.wp-responsive-open #wpadminbar#wpadminbar #wp-admin-bar-menu-toggle .ab-icon:before{color:' . $c['op_menu_actief'] . '}
+		#adminmenu#adminmenu .wp-menu-image.svg-icon{color:' . $c['menu_icoon'] . '}#adminmenu#adminmenu li.menu-top:hover .wp-menu-image.svg-icon{color:' . $c['op_menu'] . '}
+		#adminmenu#adminmenu li.wp-has-current-submenu .wp-menu-image.svg-icon,#adminmenu#adminmenu li.current .wp-menu-image.svg-icon{color:' . $c['op_menu_actief'] . '}
+		#adminmenu .wp-not-current-submenu .wp-submenu{box-shadow:0 0 0 1px ' . $c['menu_rand'] . ',0 8px 24px rgba(0,0,0,.12)}
 		#adminmenu .wp-submenu,#adminmenu .wp-has-current-submenu .wp-submenu,#adminmenu .wp-has-current-submenu.opensub .wp-submenu,#adminmenu a.wp-has-current-submenu:focus+.wp-submenu,.folded #adminmenu .wp-has-current-submenu .wp-submenu,#adminmenu li.wp-has-current-submenu .wp-submenu .wp-submenu-head{background:' . $c['sub'] . '}
 		#adminmenu .wp-submenu a{color:' . $c['menu_zacht'] . '}
 		#adminmenu .wp-submenu a:hover,#adminmenu .wp-submenu a:focus,#adminmenu .wp-submenu li.current a,#adminmenu .wp-submenu li.current a:hover{color:' . $c['op_menu'] . '}
@@ -421,6 +441,8 @@ class Scrolla_Huisstijl {
 		.striped>tbody>:nth-child(odd){background:' . Scrolla_Huisstijl::mix( $c['achter'], '#ffffff', 0.5 ) . '}
 		.subsubsub a.current{color:' . $c['tekst'] . ';font-weight:600}
 		#wpfooter a{color:' . $c['link'] . '}';
+		// Iconen van plug-ins (svg) kleurt WordPress zelf; geef de kleuren van dit menu mee.
+		echo '<script>window._wpColorScheme={icons:' . wp_json_encode( [ 'base' => $c['menu_icoon'], 'focus' => $c['op_menu'], 'current' => $c['op_menu_actief'] ] ) . '};</script>'; // phpcs:ignore
 		echo '<style id="scrolla-beheer">' . preg_replace( '/\s+/', ' ', $css ) . '</style>'; // phpcs:ignore
 	}
 }
