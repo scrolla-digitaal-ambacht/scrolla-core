@@ -29,13 +29,13 @@ class Scrolla_Login {
 		if ( ! class_exists( 'Scrolla_Huisstijl' ) ) {
 			return;
 		}
-		$h    = Scrolla_Huisstijl::get();
+		$h    = Scrolla_Huisstijl::rustig();
 		$k    = $h['kleur'];
 		Scrolla_Huisstijl::laad_font( $h['font_body'], 'scrolla-login-font' );
 		if ( $h['font_kop'] && $h['font_kop'] !== $h['font_body'] ) {
 			Scrolla_Huisstijl::laad_font( $h['font_kop'], 'scrolla-login-font-kop' );
 		}
-		$link = Scrolla_Huisstijl::tekst_op( $k['achtergrond'], [ $k['secundair'], $k['tekst'] ] );
+		$link = Scrolla_Huisstijl::tekst_op( $k['achtergrond'], [ $k['tekst'] ] );
 		$hover = Scrolla_Huisstijl::tekst_op( $k['achtergrond'], [ $k['primair'], $k['tekst'] ] );
 		$label = Scrolla_Huisstijl::tekst_op( '#ffffff', [ $k['tekst'] ] );
 		$logo = $h['logo']

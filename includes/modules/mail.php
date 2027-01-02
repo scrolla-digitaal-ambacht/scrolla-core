@@ -54,7 +54,7 @@ class Scrolla_Mail {
 	}
 
 	public static function template( string $body, string $subject = '' ): string {
-		$h    = class_exists( 'Scrolla_Huisstijl' ) ? Scrolla_Huisstijl::get() : [ 'naam' => get_bloginfo( 'name' ), 'logo' => '', 'kleur' => [ 'primair' => '#1d1d1f', 'secundair' => '#50575e', 'tekst' => '#1d1d1f', 'accent' => '#2271b1' ], 'op_primair' => '#ffffff', 'radius' => '6px', 'radius_vlak' => '12px' ];
+		$h    = class_exists( 'Scrolla_Huisstijl' ) ? Scrolla_Huisstijl::rustig() : [ 'naam' => get_bloginfo( 'name' ), 'logo' => '', 'kleur' => [ 'primair' => '#1d1d1f', 'secundair' => '#50575e', 'tekst' => '#1d1d1f', 'accent' => '#2271b1' ], 'op_primair' => '#ffffff', 'radius' => '6px', 'radius_vlak' => '12px' ];
 		$k    = $h['kleur'];
 		if ( class_exists( 'Scrolla_Huisstijl' ) ) { // tekst en links altijd leesbaar op wit
 			$k['tekst']     = Scrolla_Huisstijl::tekst_op( '#ffffff', [ $k['tekst'] ] );
@@ -96,7 +96,7 @@ class Scrolla_Mail {
 			. '<tr><td style="padding:16px 32px 24px;font-size:15px;line-height:150%;color:' . esc_attr( $k['tekst'] ) . ';mso-line-height-rule:exactly">' . $body . '</td></tr>'
 			. '<tr><td style="padding:20px 32px 28px;border-top:1px solid #ececec;font-size:13px;line-height:150%;color:' . esc_attr( $k['secundair'] ) . '">' . $voet . '</td></tr>'
 			. '</table>'
-			. '<p style="margin:16px 0 0;font-size:11px;color:#9a9ea3">Website door <a href="https://www.scrolla.nl" style="color:#9a9ea3">Scrolla!</a></p>'
+			. '<p style="margin:16px 0 0;font-size:11px;color:#6b6f75">Website door <a href="https://www.scrolla.nl" style="color:#6b6f75">Scrolla!</a></p>'
 			. '</td></tr></table></body></html>';
 	}
 }

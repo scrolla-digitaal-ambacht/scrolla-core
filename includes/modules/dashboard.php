@@ -324,12 +324,17 @@ class Scrolla_Dashboard {
 			return;
 		}
 		$c = class_exists( 'Scrolla_Huisstijl' ) && method_exists( 'Scrolla_Huisstijl', 'beheer_kleuren' ) ? Scrolla_Huisstijl::beheer_kleuren() : [
-			'menu' => '#1d2327', 'op_menu' => '#ffffff', 'actief' => '#2271b1', 'op_actief' => '#ffffff', 'accent' => '#2271b1', 'merk_hover' => '#135e96', 'menu_lijn' => '#3c434a', 'menu_rand' => '#1d2327', 'menu_hover' => 'rgba(255,255,255,.07)', 'tekst' => '#1d2327',
+			'menu' => '#1d2327', 'op_menu' => '#ffffff', 'actief' => '#2271b1', 'op_actief' => '#ffffff', 'accent' => '#2271b1', 'merk_hover' => '#135e96', 'menu_lijn' => '#3c434a', 'menu_rand' => '#1d2327', 'menu_hover' => 'rgba(255,255,255,.07)', 'link' => '#2271b1',
+			'kop' => '#1d2327', 'kop_lijn' => '#3c434a', 'kop_knop' => 'transparent', 'iconen' => [ [ '#f0f0f1', '#2271b1' ] ], 'tekst' => '#1d2327',
 			'achter' => '#f0f0f1', 'rand' => '#dcdcde', 'zacht' => '#f6f7f7', 'radius' => '6px', 'vlak' => '6px', 'veld_r' => '4px', 'font' => 'system-ui,sans-serif', 'font_kop' => 'system-ui,sans-serif',
 		];
 		$gedempt = $c['gedempt'] ?? Scrolla_Huisstijl::leesbaar( $c['tekst'], '#f2f2f2', 4.6 );
 		$lijn    = Scrolla_Huisstijl::mix( $c['tekst'], '#ffffff', 0.92 );
 		$hero_s  = $c['op_menu'];
+		$iconen  = '';
+		foreach ( $c['iconen'] as $i => $ic ) {
+			$iconen .= '.sc-dash__tegel:nth-child(' . count( $c['iconen'] ) . 'n+' . ( $i + 1 ) . ') .sc-dash__icoon{background:' . $ic[0] . ';color:' . $ic[1] . '}';
+		}
 		$css     = '
 		.index-php .wrap>h1,.index-php #screen-options-link-wrap,.index-php #scrolla_welkom{display:none!important}
 		.index-php #dashboard-widgets .postbox-container:has(.meta-box-sortables:empty){display:none}
@@ -340,13 +345,13 @@ class Scrolla_Dashboard {
 		.sc-dash *{box-sizing:border-box}
 		.sc-dash a,.sc-dash a:hover{text-decoration:none}
 		.sc-dash p{padding:0}
-		.sc-dash__hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,360px);gap:32px 48px;align-items:center;background:' . $c['menu'] . ';color:' . $c['op_menu'] . ';padding:36px 40px;border:1px solid ' . $c['menu_rand'] . ';border-radius:' . $c['vlak'] . '}
+		.sc-dash__hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,360px);gap:32px 48px;align-items:center;background:' . $c['kop'] . ';color:' . $c['op_menu'] . ';padding:36px 40px;border-radius:' . $c['vlak'] . '}
 		.sc-dash__status{margin:0;display:flex;flex-direction:column}
-		.sc-dash__status div{display:flex;justify-content:space-between;gap:16px;padding:11px 0;border-top:1px solid ' . ( '#ffffff' === $c['op_menu'] ? 'rgba(255,255,255,.18)' : 'rgba(29,29,31,.16)' ) . ';font-size:13px;line-height:1.4}
-		.sc-dash__status div:last-child{border-bottom:1px solid ' . ( '#ffffff' === $c['op_menu'] ? 'rgba(255,255,255,.18)' : 'rgba(29,29,31,.16)' ) . '}
+		.sc-dash__status div{display:flex;justify-content:space-between;gap:16px;padding:11px 0;border-top:1px solid ' . $c['kop_lijn'] . ';font-size:13px;line-height:1.4}
+		.sc-dash__status div:last-child{border-bottom:1px solid ' . $c['kop_lijn'] . '}
 		.sc-dash__status dt{color:' . $hero_s . '}
 		.sc-dash__status dd{margin:0;font-weight:600;text-align:right;display:flex;align-items:center;gap:8px}
-		.sc-dash__status .is-let-op dd{padding:2px 8px;background:' . $c['op_menu'] . ';color:' . $c['menu'] . ';border-radius:' . $c['veld_r'] . '}
+		.sc-dash__status .is-let-op dd{padding:2px 8px;background:' . $c['op_menu'] . ';color:' . $c['kop'] . ';border-radius:' . $c['veld_r'] . '}
 		.sc-dash__status .is-let-op dd::before{content:"!";font-weight:700}
 		@media (max-width:1100px){.sc-dash__hero{grid-template-columns:1fr}}
 		.sc-dash .sc-dash__label{display:inline-block;margin:0 0 14px;padding:0 0 0 12px;border-left:3px solid ' . $c['actief'] . ';color:' . $c['op_menu'] . '!important;font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;line-height:1.4}
@@ -355,12 +360,12 @@ class Scrolla_Dashboard {
 		.sc-dash__knoppen{display:flex;flex-wrap:wrap;gap:12px}
 		.sc-dash .sc-dash__knop{display:inline-flex;align-items:center;min-height:44px;padding:0 20px;background:' . $c['actief'] . ';color:' . $c['op_actief'] . '!important;font-size:14px;font-weight:600;border-radius:' . $c['radius'] . ';transition:background .2s ease,color .2s ease}
 		.sc-dash .sc-dash__knop:hover{background:' . $c['merk_hover'] . '}
-		.sc-dash .sc-dash__knop:not(.sc-dash__knop--licht){background:transparent;color:' . $c['op_menu'] . '!important;box-shadow:inset 0 0 0 1px ' . $c['menu_lijn'] . '}
-		.sc-dash .sc-dash__knop:not(.sc-dash__knop--licht):hover{background:' . $c['menu_hover'] . '}
+		.sc-dash .sc-dash__knop:not(.sc-dash__knop--licht){background:' . $c['kop_knop'] . ';color:' . $c['op_menu'] . '!important;box-shadow:inset 0 0 0 1px ' . ( 'transparent' === $c['kop_knop'] ? $c['kop_lijn'] : 'transparent' ) . '}
+		.sc-dash .sc-dash__knop:not(.sc-dash__knop--licht):hover{background:' . ( 'transparent' === $c['kop_knop'] ? $c['menu_hover'] : '#fff' ) . ';box-shadow:inset 0 0 0 1px ' . $c['op_menu'] . '}
 		.sc-dash__tegels{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:16px;margin:16px 0}
 		.sc-dash .sc-dash__tegel{position:relative}
-		.sc-dash__icoon{position:absolute;top:20px;right:20px;width:20px;height:20px;font-size:20px;color:' . $gedempt . ';transition:opacity .2s ease}
-		.sc-dash__pijl{position:absolute;top:18px;right:20px;font-size:18px;line-height:1;opacity:0;transform:translateX(-6px);transition:opacity .2s ease,transform .3s ease}
+		.sc-dash__icoon{position:absolute;top:18px;right:18px;display:flex;align-items:center;justify-content:center;width:40px;height:40px;font-size:20px;border-radius:' . $c['veld_r'] . ';transition:opacity .2s ease}
+		.sc-dash__pijl{position:absolute;top:28px;right:30px;font-size:18px;line-height:1;opacity:0;transform:translateX(-6px);transition:opacity .2s ease,transform .3s ease}
 		.sc-dash__tegel:hover .sc-dash__icoon,.sc-dash__tegel:focus-visible .sc-dash__icoon{opacity:0}
 		.sc-dash__tegel:hover .sc-dash__pijl,.sc-dash__tegel:focus-visible .sc-dash__pijl{opacity:1;transform:none}
 		.sc-dash .sc-dash__tegel.is-accent{border-color:' . $c['actief'] . ';box-shadow:inset 0 3px 0 ' . $c['actief'] . '}
@@ -375,13 +380,13 @@ class Scrolla_Dashboard {
 		.sc-dash__lijst li{align-items:center!important}
 		.sc-dash__lijst li>a{flex:1}
 		.sc-dash__thumb{flex:none;width:44px;height:44px;object-fit:cover;background:' . $c['zacht'] . ';border-radius:' . $c['veld_r'] . '}
-		span.sc-dash__thumb{display:flex;align-items:center;justify-content:center;font-size:20px;color:' . $gedempt . '}
+		span.sc-dash__thumb{display:flex;align-items:center;justify-content:center;font-size:20px;background:' . $c['iconen'][0][0] . ';color:' . $c['iconen'][0][1] . '}' . $iconen . '
 		.sc-dash a:focus-visible{outline:2px solid ' . $c['tekst'] . ';outline-offset:2px}
 		.sc-dash__hero a:focus-visible{outline-color:' . $c['op_menu'] . '}
 		.sc-dash__lijst a:hover strong,.sc-dash__snel a:hover{text-decoration:underline;text-underline-offset:3px}
 		.sc-dash__snel li{display:flex;align-items:center;justify-content:space-between;gap:12px}
 		.sc-dash__snel li>a:first-child{flex:1}
-		.sc-dash .sc-dash__plus{flex:none;padding:4px 10px;font-size:12px;font-weight:600;color:' . $c['tekst'] . ';border:1px solid ' . $c['rand'] . ';border-radius:' . $c['veld_r'] . ';transition:background .2s ease,color .2s ease}
+		.sc-dash .sc-dash__plus{flex:none;padding:4px 10px;font-size:12px;font-weight:600;color:' . $c['link'] . ';border:1px solid ' . $c['rand'] . ';border-radius:' . $c['veld_r'] . ';transition:background .2s ease,color .2s ease}
 		.sc-dash .sc-dash__plus:hover{background:' . $c['menu'] . ';border-color:' . $c['menu'] . ';color:' . $c['op_menu'] . '}
 		.sc-dash .sc-dash__leeg{padding:18px;background:' . $c['zacht'] . ';border-radius:' . $c['vlak'] . ';line-height:1.55}
 		.sc-dash__blok{background:#fff;border:1px solid ' . $c['rand'] . ';border-radius:' . $c['vlak'] . ';padding:24px}
@@ -402,7 +407,7 @@ class Scrolla_Dashboard {
 		.sc-dash__snel li{margin:0;border-top:1px solid ' . $lijn . '}.sc-dash__snel li:first-child{border-top:0}
 		.sc-dash__snel a{display:block;padding:10px 0;font-size:14px;color:' . $c['tekst'] . '}
 		.sc-dash__hulp{display:flex;flex-direction:column;gap:4px;padding:16px;background:' . $c['achter'] . ';font-size:13px;line-height:1.5;border-radius:' . $c['vlak'] . '}
-		.sc-dash .sc-dash__hulp a{text-decoration:underline;text-underline-offset:2px}
+		.sc-dash .sc-dash__hulp a{color:' . $c['link'] . ';text-decoration:underline;text-underline-offset:2px}
 		@media (max-width:782px){.sc-dash{margin-right:10px}.sc-dash__hero{padding:28px 24px 30px}.sc-dash .sc-dash__titel{font-size:26px}.index-php #dashboard-widgets .postbox-container:has(.postbox){width:100%}}';
 		echo '<style id="scrolla-dashboard">' . preg_replace( '/\s+/', ' ', $css ) . '</style>'; // phpcs:ignore
 	}

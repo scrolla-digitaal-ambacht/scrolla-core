@@ -13,7 +13,7 @@ class Scrolla_Onderhoud {
 	const OPTION = 'scrolla_onderhoud';
 
 	public static function html( string $name, string $logo ): string {
-		$h     = class_exists( 'Scrolla_Huisstijl' ) ? Scrolla_Huisstijl::get() : null;
+		$h     = class_exists( 'Scrolla_Huisstijl' ) ? Scrolla_Huisstijl::rustig() : null;
 		$k     = $h ? $h['kleur'] : [ 'primair' => '#1d1d1f', 'tekst' => '#1d1d1f', 'secundair' => '#50575e', 'achtergrond' => '#f6f7f9' ];
 		if ( $h ) { // tekst altijd leesbaar op de achtergrond
 			$k['tekst']     = Scrolla_Huisstijl::tekst_op( $k['achtergrond'], [ $k['tekst'] ] );
@@ -59,7 +59,7 @@ h1{font-family:' . $fkop . ';font-size:clamp(26px,5vw,34px);line-height:1.15;mar
 
 	/** Schrijf/ververs de drop-in als naam, logo of versie veranderd is. */
 	public function dropin(): void {
-		$sig = md5( SCROLLA_CORE_VERSION . get_bloginfo( 'name' ) . self::logo() . ( class_exists( 'Scrolla_Huisstijl' ) ? wp_json_encode( Scrolla_Huisstijl::get() ) : '' ) );
+		$sig = md5( SCROLLA_CORE_VERSION . get_bloginfo( 'name' ) . self::logo() . ( class_exists( 'Scrolla_Huisstijl' ) ? wp_json_encode( Scrolla_Huisstijl::rustig() ) : '' ) );
 		$file = WP_CONTENT_DIR . '/maintenance.php';
 		if ( get_option( 'scrolla_onderhoud_sig' ) === $sig && file_exists( $file ) ) {
 			return;

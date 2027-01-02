@@ -9,7 +9,8 @@
  * Per site bij te sturen zonder code: een globale kleur in de kit met de naam "Login achtergrond", "Beheer basis" of "Beheer accent".
  * De beheeromgeving staat voor iedereen in de huisstijl: een rustige basis (menu, balk, kop) met de merkkleur alleen als
  * accent (knoppen, actief item, tellers). Is de hoofd- of tweede kleur van de site rustig en donker, dan is dat de basis;
- * anders is de basis wit. Een felle merkkleur wordt dus nooit een groot vlak. Uitzetten per site: filter scrolla_beheer_huisstijl.
+ * anders is de basis wit, met een zachte tint van de merkkleur in de kop. Een felle merkkleur wordt dus nooit een groot vlak.
+ * Inlogpagina, onderhoudspagina en mails gebruiken dezelfde kleuren (zie rustig()). Uitzetten per site: filter scrolla_beheer_huisstijl.
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -82,6 +83,7 @@ class Scrolla_Huisstijl {
 			'naam'       => $naam ?: get_bloginfo( 'name' ),
 			'logo'       => self::logo( $kit ),
 			'kleur'      => $kleur,
+			'login_achtergrond' => $login_bg, // alleen als die in de kit staat
 			'op_primair' => self::contrast( $kleur['primair'] ),
 			'font_kop'   => $font_kop,
 			'font_body'  => $font_body ?: $font_kop,
@@ -310,6 +312,53 @@ class Scrolla_Huisstijl {
 		return [ $basis, $merk, $inkt ];
 	}
 
+	/** Dezelfde kleur, zo nodig donkerder tot hij als icoon zichtbaar is op $bg. */
+	private static function zichtbaar( string $hex, string $bg, float $min = 3.2 ): string {
+		for ( $t = 0.0; $t < 0.75; $t += 0.05 ) {
+			$c = self::mix( $hex, '#000000', $t );
+			if ( self::ratio( $c, $bg ) >= $min ) {
+				return $c;
+			}
+		}
+		return self::contrast( $bg );
+	}
+
+	/**
+	 * Kleuren van de icoonblokjes op het dashboard: [ achtergrond, icoon ].
+	 * Lichte sites: de kleuren van de site om en om, in een zachte tint. Donkere sites: alleen de merkkleur.
+	 */
+	private static function iconen( string $basis, string $merk, string $zacht, bool $donker ): array {
+		if ( $donker ) {
+			return [ self::ratio( $merk, $basis ) >= 3 ? [ $basis, $merk ] : [ $zacht, self::zichtbaar( $merk, $zacht ) ] ];
+		}
+		$k   = self::get()['kleur'];
+		$set = [ strtolower( $merk ) ];
+		foreach ( [ $k['secundair'], $k['accent'] ] as $c ) {
+			if ( self::felheid( $c ) >= 0.2 && ! in_array( strtolower( $c ), $set, true ) ) {
+				$set[] = strtolower( $c );
+			}
+		}
+		return array_map( function ( $c ) {
+			$bg = self::mix( $c, '#ffffff', 0.88 );
+			return [ $bg, self::zichtbaar( $c, $bg ) ];
+		}, $set );
+	}
+
+	/** Huisstijl voor losse pagina's en mails (inloggen, onderhoud): zelfde opbouw als get(), met de rustige kleuren van het beheer. */
+	public static function rustig(): array {
+		$h = self::get();
+		$c = self::beheer_kleuren();
+		$h['kleur'] = [
+			'primair'     => $c['actief'],
+			'secundair'   => $c['gedempt'],
+			'tekst'       => $c['tekst'],
+			'accent'      => $c['actief'],
+			'achtergrond' => $h['login_achtergrond'] ?: $c['achter'],
+		];
+		$h['op_primair'] = $c['op_actief'];
+		return $h;
+	}
+
 	/** Kleuren voor beheer, afgeleid van de kit. */
 	public static function beheer_kleuren(): array {
 		$h      = self::get();
@@ -319,7 +368,11 @@ class Scrolla_Huisstijl {
 		$op     = $donker ? '#ffffff' : $inkt;
 		$grijs  = self::mix( $donker ? $p : $inkt, '#808080', 0.6 ); // vlakken krijgen hooguit een zweem van de basis
 		$sub    = $donker ? self::mix( $p, '#000000', 0.18 ) : self::mix( $grijs, '#ffffff', 0.96 );
-		$achter = self::mix( $grijs, '#ffffff', 0.93 );
+		// Koele merkkleuren (blauw, groen) mogen de pagina heel licht tinten; warme (rood, oranje) worden dan roze, dus daar grijs.
+		[ $rood, , $blauw ] = self::rgb( $merk );
+		$koel   = ! $donker && $blauw >= $rood && self::felheid( $merk ) >= 0.2;
+		$achter = $koel ? self::mix( $merk, '#ffffff', 0.94 ) : self::mix( $grijs, '#ffffff', 0.93 );
+		$zacht  = $koel ? self::mix( $merk, '#ffffff', 0.92 ) : self::mix( $grijs, '#ffffff', 0.88 );
 		$rand   = self::mix( $grijs, '#ffffff', 0.78 );
 		$link   = self::tekst_op( '#ffffff', [ $merk, $inkt ] ); // merkkleur als tekst op wit
 		$k['tekst'] = $inkt;
@@ -344,7 +397,11 @@ class Scrolla_Huisstijl {
 			'achter'    => $achter,
 			'rand'      => $rand,
 			'veld'      => self::mix( $grijs, '#ffffff', 0.5 ),
-			'zacht'     => self::mix( $grijs, '#ffffff', 0.88 ),
+			'zacht'     => $zacht,
+			'kop'       => $donker ? $p : self::mix( $merk, '#ffffff', 0.86 ), // het grote vlak bovenaan het dashboard
+			'kop_lijn'  => $donker ? self::mix( $p, $op, 0.2 ) : self::mix( $merk, '#ffffff', 0.68 ),
+			'kop_knop'  => $donker ? 'transparent' : '#ffffff',
+			'iconen'    => self::iconen( $p, $merk, $zacht, $donker ),
 			'radius'    => $h['radius'],      // knoppen
 			'vlak'      => $h['radius_vlak'], // kaarten en panelen
 			'veld_r'    => $h['radius_veld'], // velden en kleine onderdelen

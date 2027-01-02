@@ -117,7 +117,7 @@ class Scrolla_Beheer {
 	}
 
 	public function widget_welkom(): void {
-		$h     = class_exists( 'Scrolla_Huisstijl' ) ? Scrolla_Huisstijl::get() : null;
+		$h     = class_exists( 'Scrolla_Huisstijl' ) ? Scrolla_Huisstijl::rustig() : null;
 		$p     = $h ? $h['kleur']['primair'] : '#2271b1';
 		$zacht = $h ? Scrolla_Huisstijl::mix( $p, '#ffffff', 0.92 ) : '#f0f6fc';
 		$links = [
