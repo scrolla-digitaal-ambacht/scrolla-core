@@ -324,7 +324,7 @@ class Scrolla_Dashboard {
 			return;
 		}
 		$c = class_exists( 'Scrolla_Huisstijl' ) && method_exists( 'Scrolla_Huisstijl', 'beheer_kleuren' ) ? Scrolla_Huisstijl::beheer_kleuren() : [
-			'menu' => '#1d2327', 'op_menu' => '#ffffff', 'actief' => '#2271b1', 'op_actief' => '#ffffff', 'accent' => '#72aee6', 'tekst' => '#1d2327',
+			'menu' => '#1d2327', 'op_menu' => '#ffffff', 'actief' => '#2271b1', 'op_actief' => '#ffffff', 'accent' => '#2271b1', 'merk_hover' => '#135e96', 'menu_lijn' => '#3c434a', 'tekst' => '#1d2327',
 			'achter' => '#f0f0f1', 'rand' => '#dcdcde', 'zacht' => '#f6f7f7', 'radius' => '6px', 'vlak' => '6px', 'veld_r' => '4px', 'font' => 'system-ui,sans-serif', 'font_kop' => 'system-ui,sans-serif',
 		];
 		$gedempt = $c['gedempt'] ?? Scrolla_Huisstijl::leesbaar( $c['tekst'], '#f2f2f2', 4.6 );
@@ -340,7 +340,7 @@ class Scrolla_Dashboard {
 		.sc-dash *{box-sizing:border-box}
 		.sc-dash a,.sc-dash a:hover{text-decoration:none}
 		.sc-dash p{padding:0}
-		.sc-dash__hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,360px);gap:32px 48px;align-items:end;background:' . $c['menu'] . ';color:' . $c['op_menu'] . ';padding:40px 44px 44px;border-radius:' . $c['vlak'] . '}
+		.sc-dash__hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,360px);gap:32px 48px;align-items:center;background:' . $c['menu'] . ';color:' . $c['op_menu'] . ';padding:36px 40px;border-radius:' . $c['vlak'] . '}
 		.sc-dash__status{margin:0;display:flex;flex-direction:column}
 		.sc-dash__status div{display:flex;justify-content:space-between;gap:16px;padding:11px 0;border-top:1px solid ' . ( '#ffffff' === $c['op_menu'] ? 'rgba(255,255,255,.18)' : 'rgba(29,29,31,.16)' ) . ';font-size:13px;line-height:1.4}
 		.sc-dash__status div:last-child{border-bottom:1px solid ' . ( '#ffffff' === $c['op_menu'] ? 'rgba(255,255,255,.18)' : 'rgba(29,29,31,.16)' ) . '}
@@ -349,13 +349,14 @@ class Scrolla_Dashboard {
 		.sc-dash__status .is-let-op dd{padding:2px 8px;background:' . $c['op_menu'] . ';color:' . $c['menu'] . ';border-radius:' . $c['veld_r'] . '}
 		.sc-dash__status .is-let-op dd::before{content:"!";font-weight:700}
 		@media (max-width:1100px){.sc-dash__hero{grid-template-columns:1fr}}
-		.sc-dash .sc-dash__label{display:inline-block;margin:0 0 14px;padding:5px 10px;background:' . $c['actief'] . ';color:' . $c['op_actief'] . '!important;font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;line-height:1.2;border-radius:' . $c['veld_r'] . '}
+		.sc-dash .sc-dash__label{display:inline-block;margin:0 0 14px;padding:0 0 0 12px;border-left:3px solid ' . $c['actief'] . ';color:' . $c['op_menu'] . '!important;font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;line-height:1.4}
 		.sc-dash .sc-dash__titel{margin:0 0 10px;padding:0;color:' . $c['op_menu'] . '!important;font-family:' . $c['font_kop'] . ';font-size:32px;line-height:1.15;font-weight:600}
 		.sc-dash .sc-dash__tekst{margin:0 0 24px;max-width:560px;color:' . $hero_s . '!important;font-size:15px;line-height:1.55}
 		.sc-dash__knoppen{display:flex;flex-wrap:wrap;gap:12px}
 		.sc-dash .sc-dash__knop{display:inline-flex;align-items:center;min-height:44px;padding:0 20px;background:' . $c['actief'] . ';color:' . $c['op_actief'] . '!important;font-size:14px;font-weight:600;border-radius:' . $c['radius'] . ';transition:background .2s ease,color .2s ease}
-		.sc-dash .sc-dash__knop:hover{background:' . $c['accent'] . ';color:' . Scrolla_Huisstijl::contrast( $c['accent'] ) . '!important}
-		.sc-dash .sc-dash__knop--licht{background:#fff;color:' . $c['tekst'] . '!important}
+		.sc-dash .sc-dash__knop:hover{background:' . $c['merk_hover'] . '}
+		.sc-dash .sc-dash__knop:not(.sc-dash__knop--licht){background:transparent;color:' . $c['op_menu'] . '!important;box-shadow:inset 0 0 0 1px ' . $c['menu_lijn'] . '}
+		.sc-dash .sc-dash__knop:not(.sc-dash__knop--licht):hover{background:' . $c['menu_lijn'] . '}
 		.sc-dash__tegels{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:16px;margin:16px 0}
 		.sc-dash .sc-dash__tegel{position:relative}
 		.sc-dash__icoon{position:absolute;top:20px;right:20px;width:20px;height:20px;font-size:20px;color:' . $gedempt . ';transition:opacity .2s ease}
@@ -364,7 +365,7 @@ class Scrolla_Dashboard {
 		.sc-dash__tegel:hover .sc-dash__pijl,.sc-dash__tegel:focus-visible .sc-dash__pijl{opacity:1;transform:none}
 		.sc-dash .sc-dash__tegel.is-accent{border-color:' . $c['actief'] . ';box-shadow:inset 0 3px 0 ' . $c['actief'] . '}
 		.sc-dash .sc-dash__tegel{display:flex;flex-direction:column;gap:4px;padding:22px 24px;background:#fff;border:1px solid ' . $c['rand'] . ';border-radius:' . $c['vlak'] . ';color:' . $c['tekst'] . '!important;transition:background .2s ease,border-color .2s ease}
-		.sc-dash .sc-dash__tegel:hover{background:' . $c['zacht'] . ';border-color:' . $c['zacht'] . '}
+		.sc-dash .sc-dash__tegel:hover{border-color:' . $c['tekst'] . '}
 		.sc-dash__getal{font-family:' . $c['font_kop'] . ';font-size:34px;line-height:1;font-weight:600}
 		.sc-dash__naam{margin-top:6px;font-size:15px;font-weight:600}
 		.sc-dash__sub{font-size:13px;color:' . $gedempt . '}
@@ -381,7 +382,7 @@ class Scrolla_Dashboard {
 		.sc-dash__snel li{display:flex;align-items:center;justify-content:space-between;gap:12px}
 		.sc-dash__snel li>a:first-child{flex:1}
 		.sc-dash .sc-dash__plus{flex:none;padding:4px 10px;font-size:12px;font-weight:600;color:' . $c['tekst'] . ';border:1px solid ' . $c['rand'] . ';border-radius:' . $c['veld_r'] . ';transition:background .2s ease,color .2s ease}
-		.sc-dash .sc-dash__plus:hover{background:' . $c['actief'] . ';border-color:' . $c['actief'] . ';color:' . $c['op_actief'] . '}
+		.sc-dash .sc-dash__plus:hover{background:' . $c['menu'] . ';border-color:' . $c['menu'] . ';color:' . $c['op_menu'] . '}
 		.sc-dash .sc-dash__leeg{padding:18px;background:' . $c['zacht'] . ';border-radius:' . $c['vlak'] . ';line-height:1.55}
 		.sc-dash__blok{background:#fff;border:1px solid ' . $c['rand'] . ';border-radius:' . $c['vlak'] . ';padding:24px}
 		.sc-dash .sc-dash__kop{margin:0 0 14px;padding:0;font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:' . $gedempt . '}
